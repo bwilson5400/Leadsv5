@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <title>Wireless Leads v7.4.4</title>
+  <link rel="manifest" href="manifest.webmanifest?v=7.4.4"/>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+  <link rel="icon" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="stylesheet" href="style-744.css?v=7.4.4"/>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <header class="appbar">
+    <div class="left">
+      <button id="btnMenu" class="ghost" aria-label="Toggle menu" type="button" onclick="toggleMenu()">☰</button>
+      <div class="brand">Wireless Leads</div>
+    </div>
+    <div class="right">
+      <button id="btnNotify" class="ghost" aria-label="Enable notifications" type="button" onclick="enableNotify()">🔔</button>
+      <div id="userChip" class="chip">Employee</div>
+    </div>
+  </header>
+
+  <aside id="sidebar" aria-label="Main">
+    <nav class="navcol">
+      <button id="btnHome" class="nav" type="button" onclick="renderHome()">Dashboard</button>
+      <button id="btnLeads" class="nav" type="button" onclick="renderLeads()">Leads</button>
+      <button id="btnProfile" class="nav" type="button" onclick="renderProfile()">Profile</button>
+      <button id="btnStore" class="nav" type="button" onclick="renderStore()">Store</button>
+      <button id="btnSettings" class="nav" type="button" onclick="renderSettings()">Settings</button>
+      <button id="btnArea" class="nav" style="display:none" type="button" onclick="renderArea()">Area</button>
+    </nav>
+    <div class="askblue"><button id="btnAskBlue" class="primary" type="button" onclick="toggleBlue()">Ask Blue</button></div>
+  </aside>
+
+  <main id="content" tabindex="-1"></main>
+
+  <section id="blueWidget" class="blue card" hidden>
+    <div class="blue-head">Blue</div>
+    <div id="blueLog" class="blue-log" aria-live="polite"></div>
+    <div class="row">
+      <input id="blueInput" placeholder="Ask Blue to navigate, coach, or find leads..." aria-label="Ask Blue"/>
+      <button id="blueSend" class="btn primary" type="button" onclick="blueSend()">Send</button>
+    </div>
+  </section>
+  <button id="blueFab" class="blue-fab" title="Ask Blue" aria-label="Ask Blue" type="button" onclick="toggleBlue()">🟦</button>
+
+  <div id="authOverlay" class="overlay">
+    <div class="auth-shell card">
+      <div class="auth-left">
+        <div class="auth-hero">
+          <div class="logo-badge">WL</div>
+          <h1>Wireless Leads</h1>
+          <p class="muted">AT&amp;T-themed pipeline &amp; coaching for wireless sales.</p>
+          <ul class="muted bullets">
+            <li>Leads &amp; pipeline stages</li>
+            <li>Supervisor &amp; Area dashboards</li>
+            <li>Daily summary alerts</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auth-right">
+        <h2 id="authTitle" style="margin:0 0 6px">Welcome — Sign in</h2>
+        <p class="muted" style="margin:0 0 14px">Use your Employee ID and password, or Skip for a demo account.</p>
+
+        <div class="row gap tabs">
+          <button id="tabSignIn" class="btn pill" type="button" onclick="goSignInTab()">Sign In</button>
+          <button id="tabSignUp" class="btn pill" type="button" onclick="goSignUpTab()">Sign Up</button>
+          <button id="btnSkip" class="btn" type="button" onclick="doSkipDemo()">Skip (Demo)</button>
+        </div>
+
+        <div id="signInForm" class="grid cols-2 auth-grid">
+          <label>Employee ID <input id="si_empid" placeholder="E1001" autocomplete="username"></label>
+          <label>Password <input id="si_pw" type="password" placeholder="Password" autocomplete="current-password"></label>
+          <label class="row" style="grid-column:1/-1;align-items:center"><input type="checkbox" id="si_remember" style="width:auto"> Remember me</label>
+          <div class="row" style="grid-column:1/-1;gap:8px">
+            <select id="resetTarget"><option value="employee">Reset Employee Password</option><option value="supervisor">Reset Supervisor Password</option></select>
+            <button id="btnForgot" class="btn outline" type="button" onclick="openResetModal()">Reset Password</button>
+            <div class="row right" style="margin-left:auto">
+              <button id="btnAuthGoIn" class="btn primary" type="button" onclick="doSignIn()">Continue</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="signUpForm" class="grid cols-2 auth-grid" style="display:none">
+          <label>Employee ID <input id="su_empid" autocomplete="username"></label>
+          <label>Full Name <input id="su_name" autocomplete="name"></label>
+          <label id="su_pin_wrap">Store PIN <input id="su_pin" placeholder="6472"></label>
+          <label>Password <input id="su_pw" type="password" autocomplete="new-password"></label>
+          <label>Confirm Password <input id="su_pw2" type="password" autocomplete="new-password"></label>
+          <label>Role
+            <select id="su_role" onchange="adjustPinVisibility()">
+              <option value="employee">Employee</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="area">Area Leader</option>
+            </select>
+          </label>
+          <p id="su_help" class="muted" style="grid-column:1/-1">Hamilton store PIN is <b>6472</b>. Area Leaders do not need a PIN.</p>
+          <div class="row right" style="grid-column:1/-1">
+            <button id="btnAuthGoUp" class="btn primary" type="button" onclick="doSignUp()">Create Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resetModal" style="display:none">
+    <div class="modal">
+      <h3>Password Reset</h3>
+      <div class="grid cols-2">
+        <label>Reset Target
+          <select id="rm_target" onchange="adjustResetView()">
+            <option value="employee">Employee (needs Supervisor credentials)</option>
+            <option value="supervisor">Supervisor (needs Area Leader credentials)</option>
+          </select>
+        </label>
+        <label id="rm_scope" class="muted">Provide the appropriate approver credentials below.</label>
+
+        <label id="rm_sup_id">Supervisor Employee ID <input id="rm_supId"></label>
+        <label id="rm_sup_pw">Supervisor Password <input id="rm_supPw" type="password"></label>
+
+        <label id="rm_area_id" style="display:none">Area Leader Employee ID <input id="rm_areaId"></label>
+        <label id="rm_area_pw" style="display:none">Area Leader Password <input id="rm_areaPw" type="password"></label>
+
+        <label id="rm_target_emp">Target Employee ID (to reset) <input id="rm_empId"></label>
+        <label id="rm_target_sup" style="display:none">Target Supervisor ID (to reset) <input id="rm_supTargetId"></label>
+
+        <label>New Password <input id="rm_np" type="password"></label>
+        <label>Confirm New Password <input id="rm_np2" type="password"></label>
+      </div>
+      <div class="row right" style="margin-top:10px">
+        <button id="rm_cancel" class="btn" type="button" onclick="closeResetModal()">Cancel</button>
+        <button id="rm_apply" class="btn primary" type="button" onclick="applyReset()">Apply Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app-744.js?v=7.4.4" defer></script>
+  <script>
+    (async function(){
+      if ('serviceWorker' in navigator) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) { try { await r.unregister(); } catch(e){} }
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k=>caches.delete(k)));
+        } catch(e) {}
+        try { await navigator.serviceWorker.register('./sw-744.js?x='+Date.now(), {scope:'./'}); } catch(e){}
+      }
+      // Ensure auth tab defaults and tap handlers exist even if inline attributes are stripped by a sanitizer
+      const ensure = (id, fn) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        ['click','touchstart','pointerup'].forEach(evt => {
+          el.addEventListener(evt, (e)=>{ e.preventDefault(); fn(); }, {passive:false});
+        });
+      };
+      if (window.goSignInTab) window.goSignInTab();
+      ensure('tabSignIn', ()=>window.goSignInTab && window.goSignInTab());
+      ensure('tabSignUp', ()=>window.goSignUpTab && window.goSignUpTab());
+      ensure('btnSkip',   ()=>window.doSkipDemo && window.doSkipDemo());
+      ensure('btnAuthGoIn', ()=>window.doSignIn && window.doSignIn());
+      ensure('btnAuthGoUp', ()=>window.doSignUp && window.doSignUp());
+      ensure('btnForgot', ()=>window.openResetModal && window.openResetModal());
+    })();
+  </script>
+</body>
+</html>

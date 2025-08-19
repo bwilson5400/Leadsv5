@@ -1,0 +1,1 @@
+Deploy: upload files to repo root; enable GitHub Pages; /version.txt shows v7.4.4; buttons reinforced with click+touch listeners for iPad Safari.
